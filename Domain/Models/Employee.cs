@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Domain.Models;
 
 public class Employee
@@ -10,6 +12,10 @@ public class Employee
     public DateTime HireDate {get;set;}
     public decimal Salary {get;set;}
     public bool IsActive {get;set;} = true;
-    public int DepartmentId {get;set;}
-    public int PositionId {get;set;}
+
+    public Department Department {get;set;} =null!;
+    [Required,Range(1,int.MaxValue)] public int DepartmentId {get;set;}
+
+    public Position Position {get;set;}=null!;
+    [Required,Range(1,int.MaxValue)] public int PositionId {get;set;}
 }
