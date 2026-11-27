@@ -1,5 +1,6 @@
 using API.Extensions;
 using Application.DTOs.Employees;
+using Application.Filters;
 using Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,13 +13,9 @@ public class EmployeesController(IEmployeeService service) : ControllerBase
     private readonly IEmployeeService _service = service;
 
     [HttpGet]
-    public async Task<IActionResult> GetEmployees(
-        int? departmentId, int? positionId, string? search, int page = 1, int pageSize = 20)
+    public async Task<IActionResult> GetEmployees([FromQuery] EmployeeFilter filter)
     {
-        var employees = await _service.GetEmployeesAsync(
-            departmentId, positionId, search, page, pageSize
-        );
-
+        var employees = await _service.GetEmployeesAsync(filter);
         return this.ToActionResult(employees);
     }
 

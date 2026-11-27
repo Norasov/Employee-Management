@@ -1,5 +1,6 @@
 using API.Extensions;
 using Application.DTOs.Departments;
+using Application.Filters;
 using Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,9 +12,9 @@ public class DepartmentsController(IDepartmentService service) : ControllerBase
 {
     private readonly IDepartmentService _service = service;
     [HttpGet]
-    public async Task<IActionResult> GetDepartments()
+    public async Task<IActionResult> GetDepartments([FromQuery] DepartmentFilter filter)
     {
-        var departments = await _service.GetDepartmentsAsync();
+        var departments = await _service.GetDepartmentsAsync(filter);
         return this.ToActionResult(departments);
     }
 

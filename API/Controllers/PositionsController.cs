@@ -1,5 +1,6 @@
 using API.Extensions;
 using Application.DTOs.Positions;
+using Application.Filters;
 using Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,9 +13,9 @@ public class PositionsController(IPositionService service):ControllerBase
     private readonly IPositionService _service = service;
 
     [HttpGet]
-    public async Task<IActionResult> GetPositions()
+    public async Task<IActionResult> GetPositions([FromQuery] PositionFilter filter)
     {
-        var positions = await _service.GetPositionsAsync();
+        var positions = await _service.GetPositionsAsync(filter);
         return this.ToActionResult(positions);
     }
 
