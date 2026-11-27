@@ -1,9 +1,11 @@
 using Application.DTOs.Employees;
 using Application.DTOs.PageResults;
+using Application.Filters;
 using Application.Interfaces.Repositories;
-using Dapper;
+using Application.Mappings;
 using Domain.Models;
 using Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Repositories;
 
@@ -13,141 +15,103 @@ public class EmployeeRepository(AppDbContext context) : IEmployeeRepository
 
     public async Task<bool> ChangeIsActiveAsync(int id)
     {
-        using var connection = _context.Connection();
-        var query = "update employees set isactive = false where id = @id";
-        var changed = await connection.ExecuteAsync(query, new {id});
+        var changed = await _context.Employees
+                .Where(e => e.Id == id)
+                .ExecuteUpdateAsync(s => s.SetProperty(e => e.IsActive, false));
+
         return changed > 0;
     }
 
 
     public async Task<bool> CreateEmployeeAsync(Employee employee)
     {
-        using var connection = _context.Connection();
-        var query = @"insert into employees(firstname, lastname, email, phone, hiredate, salary, departmentid, positionid) values
-        (@firstname, @lastname, @email, @phone, @hiredate, @salary, @departmentid, @positionid)";
-
-        var create = await connection.ExecuteAsync(query, employee);
-        return create > 0;
+        _context.Employees.Add(employee);
+        return await _context.SaveChangesAsync() > 0;
     }
 
     public async Task<EmployeeInfo?> GetEmployeeAsync(int id)
     {
-        using var connection = _context.Connection();
-        var query = @"select e.id, e.firstname, e.lastname e.email, e.phone
-        e.hiredate, e.salary, e.isactive, e.departmentid, d.name as departmentname,
-        e.positionid, p.title as positiontitle
-        from employees e
-        join departments t on d.id = e.departmentid
-        join positions p on p.id = e.positionid
-        where id = @id";
-
-        return await connection.QuerySingleOrDefaultAsync<EmployeeInfo>(query, new { id });
+        return await _context.Employees
+            .AsNoTracking()
+            .Where(e => e.Id == id)
+            .ToInfo()
+            .FirstOrDefaultAsync();
     }
 
     public async Task<Employee?> GetEmployeeByIdAsync(int id)
     {
-        using var connection = _context.Connection();
-        var query = "select * from employees where id = @id";
-        return await connection.QuerySingleOrDefaultAsync<Employee>(query, new {id});
+        return await _context.Employees
+                .AsNoTracking()
+                .FirstOrDefaultAsync(e => e.Id == id);
     }
 
     public async Task<List<LeaveRequest>> GetEmployeeLeaveRequestsAsync(int id)
     {
-        using var connection = _context.Connection();
-        var query = @"select * from leaverequests
-        where employeeid = @id
-        order by startdate desc, id desc";
-        var requests = await connection.QueryAsync<LeaveRequest>(query, new{id});
-        return requests.ToList();
+        return await _context.LeaveRequests
+                .AsNoTracking()
+                .Where(l => l.EmployeeId == id)
+                .OrderByDescending(l => l.StartDate)
+                .ThenByDescending(l => l.Id)
+                .ToListAsync();
     }
 
-    public async Task<PagedResult<EmployeeResponseDTO>> GetEmployeesAsync(int? departmentId, int? positionId, string? search, int page, int pageSize)
+    public async Task<PagedResult<EmployeeResponseDTO>> GetEmployeesAsync(EmployeeFilter filter)
     {
-        using var connection = _context.Connection();
+        var query = _context.Employees.AsNoTracking();
 
-        // 1. Получаем общее количество сотрудников
-        var countQuery = @"
-            SELECT COUNT(*)
-            FROM employees e
-            WHERE (@DepartmentId IS NULL OR e.departmentid = @DepartmentId)
-              AND (@PositionId IS NULL OR e.positionid = @PositionId)
-              AND (
-                    @Search IS NULL
-                    OR e.firstname ILIKE @Search
-                    OR e.lastname ILIKE @Search
-                  );";
+        if (filter.DepartmentId is not null)
+            query = query.Where(e => e.DepartmentId == filter.DepartmentId);
 
-        var totalCount = await connection.ExecuteScalarAsync<int>(
-            countQuery,
-            new
-            {
-                DepartmentId = departmentId,
-                PositionId = positionId,
-                Search = search == null ? null : $"%{search}%"
-            });
+        if (filter.PositionId is not null)
+            query = query.Where(e => e.PositionId == filter.PositionId);
 
-        // 2. Получаем сотрудников с названиями отдела и должности
-        var query = @"
-            SELECT e.id, e.firstname, e.lastname, e.email,
-                e.hiredate, e.salary, e.isactive,
-                d.name AS ""DepartmentName"", p.title AS ""PositionTitle""
-            FROM employees e
-            INNER JOIN departments d ON d.id = e.departmentid
-            INNER JOIN positions p ON p.id = e.positionid
-            WHERE (@DepartmentId IS NULL OR e.departmentid = @DepartmentId)
-              AND (@PositionId IS NULL OR e.positionid = @PositionId)
-              AND (
-                    @Search IS NULL
-                    OR e.firstname ILIKE @Search
-                    OR e.lastname ILIKE @Search
-                  )
-            ORDER BY e.id
-            LIMIT @PageSize OFFSET @Offset;";
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var pattern = $"%{filter.Search}%";
+            query = query.Where(e =>
+                EF.Functions.ILike(e.FirstName, pattern) ||
+                EF.Functions.ILike(e.LastName, pattern));
+        }
 
-        var employees = await connection.QueryAsync<EmployeeResponseDTO>(
-            query,
-            new
-            {
-                DepartmentId = departmentId,
-                PositionId = positionId,
-                Search = search == null ? null : $"%{search}%",
-                PageSize = pageSize,
-                Offset = (page - 1) * pageSize
-            });
+        var totalCount = await query.CountAsync();
 
-        // 3. Возвращаем результат с пагинацией
+        var items = await query
+            .OrderBy(e => e.Id)
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .ToResponseDTO()
+            .ToListAsync();
+
         return new PagedResult<EmployeeResponseDTO>
         {
-            Items = employees.ToList(),
-            Page = page,
-            PageSize = pageSize,
+            Items = items,
+            Page = filter.Page,
+            PageSize = filter.PageSize,
             TotalCount = totalCount
         };
     }
 
     public async Task<bool> IsEmailExistsAsync(string email, int id)
     {
-        using var connection = _context.Connection();
-        var query = "select exists(select email from employees where lower(email) = lower(@email) and id <> @id)";
-        return await connection.ExecuteScalarAsync<bool>(query, new { email, id });
+        return await _context.Employees
+            .AnyAsync(e => e.Id != id && e.Email.ToLower() == email.ToLower());
     }
 
 
     public async Task<bool> UpdateEmployeeAsync(Employee employee)
     {
-        using var connection = _context.Connection();
-        var query = @"update employees
-        set firstname = @firstname,
-        lastname = @lastname,
-        email = @email,
-        phone = @phone,
-        hiredate = @hiredate,
-        salary = @salary,
-        departmentid = @departmentid,
-        positionid = @positionid
-        where id = @id";
+        var updated = await _context.Employees
+            .Where(e => e.Id == employee.Id)
+            .ExecuteUpdateAsync(u => u
+                .SetProperty(e => e.FirstName, employee.FirstName)
+                .SetProperty(e => e.LastName, employee.LastName)
+                .SetProperty(e => e.Email, employee.Email)
+                .SetProperty(e => e.Phone, employee.Phone)
+                .SetProperty(e => e.HireDate, employee.HireDate)
+                .SetProperty(e => e.Salary, employee.Salary)
+                .SetProperty(e => e.DepartmentId, employee.DepartmentId)
+                .SetProperty(e => e.PositionId, employee.PositionId));
 
-        var update = await connection.ExecuteAsync(query, employee);
-        return update > 0;
+        return updated > 0;
     }
 }

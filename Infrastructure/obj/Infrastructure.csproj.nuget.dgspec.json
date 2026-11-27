@@ -1,33 +1,40 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Infrastructure\\Infrastructure.csproj": {}
+    "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Infrastructure\\Infrastructure.csproj": {}
   },
   "projects": {
-    "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Application\\Application.csproj": {
+    "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Application\\Application.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Application\\Application.csproj",
+        "projectUniqueName": "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Application\\Application.csproj",
         "projectName": "Application",
-        "projectPath": "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Application\\Application.csproj",
-        "packagesPath": "C:\\Users\\muham\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Application\\obj\\",
+        "projectPath": "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Application\\Application.csproj",
+        "packagesPath": "C:\\Users\\user\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Application\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "C:\\Users\\muham\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\user\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
           "net10.0": {
+            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Domain\\Domain.csproj": {
-                "projectPath": "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Domain\\Domain.csproj"
+              "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Domain\\Domain.csproj": {
+                "projectPath": "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Domain\\Domain.csproj"
               }
             }
           }
@@ -42,10 +49,11 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net10.0": {
+          "framework": "net10.0",
           "targetAlias": "net10.0",
           "imports": [
             "net461",
@@ -63,7 +71,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.103/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -341,26 +349,33 @@
         }
       }
     },
-    "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Domain\\Domain.csproj": {
+    "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Domain\\Domain.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Domain\\Domain.csproj",
+        "projectUniqueName": "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Domain\\Domain.csproj",
         "projectName": "Domain",
-        "projectPath": "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Domain\\Domain.csproj",
-        "packagesPath": "C:\\Users\\muham\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Domain\\obj\\",
+        "projectPath": "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Domain\\Domain.csproj",
+        "packagesPath": "C:\\Users\\user\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Domain\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "C:\\Users\\muham\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\user\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
           "net10.0": {
+            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {}
           }
@@ -375,10 +390,11 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net10.0": {
+          "framework": "net10.0",
           "targetAlias": "net10.0",
           "imports": [
             "net461",
@@ -396,7 +412,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.103/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -674,33 +690,40 @@
         }
       }
     },
-    "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Infrastructure\\Infrastructure.csproj": {
+    "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Infrastructure\\Infrastructure.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Infrastructure\\Infrastructure.csproj",
+        "projectUniqueName": "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Infrastructure\\Infrastructure.csproj",
         "projectName": "Infrastructure",
-        "projectPath": "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Infrastructure\\Infrastructure.csproj",
-        "packagesPath": "C:\\Users\\muham\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Infrastructure\\obj\\",
+        "projectPath": "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Infrastructure\\Infrastructure.csproj",
+        "packagesPath": "C:\\Users\\user\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Infrastructure\\obj\\",
         "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+        ],
         "configFilePaths": [
-          "C:\\Users\\muham\\AppData\\Roaming\\NuGet\\NuGet.Config"
+          "C:\\Users\\user\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
           "net10.0"
         ],
         "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
           "net10.0": {
+            "framework": "net10.0",
             "targetAlias": "net10.0",
             "projectReferences": {
-              "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Application\\Application.csproj": {
-                "projectPath": "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Application\\Application.csproj"
+              "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Application\\Application.csproj": {
+                "projectPath": "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Application\\Application.csproj"
               },
-              "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Domain\\Domain.csproj": {
-                "projectPath": "C:\\Users\\muham\\OneDrive\\Desktop\\.NET\\Exam6\\Domain\\Domain.csproj"
+              "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Domain\\Domain.csproj": {
+                "projectPath": "C:\\Users\\user\\OneDrive\\Desktop\\dotnet\\Employee-Management\\Domain\\Domain.csproj"
               }
             }
           }
@@ -715,19 +738,34 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.400"
       },
       "frameworks": {
         "net10.0": {
+          "framework": "net10.0",
           "targetAlias": "net10.0",
           "dependencies": {
             "Dapper": {
               "target": "Package",
               "version": "[2.1.89, )"
             },
+            "Microsoft.EntityFrameworkCore": {
+              "target": "Package",
+              "version": "[10.0.0, )"
+            },
+            "Microsoft.EntityFrameworkCore.Design": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[10.0.0, )"
+            },
             "Npgsql": {
               "target": "Package",
               "version": "[10.0.3, )"
+            },
+            "Npgsql.EntityFrameworkCore.PostgreSQL": {
+              "target": "Package",
+              "version": "[10.0.0, )"
             }
           },
           "imports": [
@@ -746,7 +784,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.103/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.CSharp": "(,4.7.32767]",
             "Microsoft.VisualBasic": "(,10.4.32767]",

@@ -1,12 +1,35 @@
-using System.Data;
-using Npgsql;
+using Domain.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Data;
 
-public class AppDbContext
+public class AppDbContext(DbContextOptions<AppDbContext> options):DbContext
 {
-    private string connectionString = "Host=localhost;Port=5432;Database=EmployeeManagementDB;Username=postgres;Password=p000;";
+    public DbSet<Department> Departments {get;set;}
+    public DbSet<Employee> Employees {get;set;}
+    public DbSet<LeaveRequest> LeaveRequests {get;set;}
+    public DbSet<Position> Positions {get;set;}
 
-    public IDbConnection Connection()
-        => new NpgsqlConnection(connectionString);
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        
+        modelBuilder.Entity<Employee>()
+            .HasOne(e => e.Department)
+            .WithMany()
+            .HasForeignKey(e => e.DepartmentId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Employee>()
+            .HasOne(e => e.Position)
+            .WithMany()
+            .HasForeignKey(e => e.PositionId)
+            .OnDelete(DeleteBehavior.Restrict);
+            
+        modelBuilder.Entity<LeaveRequest>()
+            .HasOne(l => l.Employee)
+            .WithMany()
+            .HasForeignKey(e => e.EmployeeId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
 }
