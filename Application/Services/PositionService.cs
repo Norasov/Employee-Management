@@ -1,7 +1,10 @@
+using Application.DTOs.PageResults;
 using Application.DTOs.Positions;
+using Application.Filters;
 using Application.HttpStatusCodes;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
+using Application.Mappings;
 using Domain.Models;
 
 namespace Application.Services;
@@ -11,13 +14,13 @@ public class PositionService(IPositionRepository repository) : IPositionService
     private readonly IPositionRepository _repository = repository;
     public async Task<ServiceStatusCodes<bool>> CreatePositionAsync(CreatePositionDTO positionDTO)
     {
-        if(string.IsNullOrWhiteSpace(positionDTO.Title))
+        if (string.IsNullOrWhiteSpace(positionDTO.Title))
             return ServiceStatusCodes<bool>.BadRequest("Вам необходимо заполнить название должности");
-        
-        if(positionDTO.MinSalary <= 0)
+
+        if (positionDTO.MinSalary <= 0)
             return ServiceStatusCodes<bool>.BadRequest("Минимальная зарплата должна быть больше нуля.");
 
-        if(positionDTO.MinSalary >= positionDTO.MaxSalary)
+        if (positionDTO.MinSalary >= positionDTO.MaxSalary)
             return ServiceStatusCodes<bool>.BadRequest("Минимальная зарплата должна быть меньше максимальной");
 
         Position position = new()
@@ -34,7 +37,7 @@ public class PositionService(IPositionRepository repository) : IPositionService
     public async Task<ServiceStatusCodes<PositionDTO>> GetPositionAsync(int id)
     {
         var position = await _repository.GetPositionAsync(id);
-        if(position is null)
+        if (position is null)
             return ServiceStatusCodes<PositionDTO>.NotFound("Должность не найдена.");
 
         PositionDTO positionDTO = new()
@@ -47,22 +50,28 @@ public class PositionService(IPositionRepository repository) : IPositionService
         return ServiceStatusCodes<PositionDTO>.Ok(positionDTO);
     }
 
-    public async Task<ServiceStatusCodes<List<PositionDTO>>> GetPositionsAsync()
+    public async Task<ServiceStatusCodes<PagedResult<PositionDTO>>> GetPositionsAsync(PositionFilter filter)
     {
-        var positions = await _repository.GetPositionsAsync();
+        if (filter.Page < 1)
+            return ServiceStatusCodes<PagedResult<PositionDTO>>
+                .BadRequest("Page должен быть не меньше 1.");
 
-        List<PositionDTO> positionDTOs = [];
-        foreach (var position in positions)
+        if (filter.PageSize < 1 || filter.PageSize > 100)
+            return ServiceStatusCodes<PagedResult<PositionDTO>>
+                .BadRequest("PageSize должен быть от 1 до 100.");
+
+        filter.Title = string.IsNullOrWhiteSpace(filter.Title) ? null : filter.Title.Trim();
+
+        var result = await _repository.GetPositionsAsync(filter);
+
+        var page = new PagedResult<PositionDTO>
         {
-            PositionDTO positionDTO = new()
-            {
-                Title = position.Title,
-                MinSalary = position.MinSalary,
-                MaxSalary = position.MaxSalary
-            };
-            positionDTOs.Add(positionDTO);
-        }
+            Items = result.Items.Select(p => p.ToDto()).ToList(),
+            Page = result.Page,
+            PageSize = result.PageSize,
+            TotalCount = result.TotalCount
+        };
 
-        return ServiceStatusCodes<List<PositionDTO>>.Ok(positionDTOs);
+        return ServiceStatusCodes<PagedResult<PositionDTO>>.Ok(page);
     }
 }

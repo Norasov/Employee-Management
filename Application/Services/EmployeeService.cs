@@ -1,5 +1,6 @@
 using Application.DTOs.Employees;
 using Application.DTOs.PageResults;
+using Application.Filters;
 using Application.HttpStatusCodes;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
@@ -135,9 +136,9 @@ public class EmployeeService(
         return ServiceStatusCodes<List<EmployeeLeaveRequestDTO>>.Ok(leaveRequestDTOs);
     }
 
-    public async Task<ServiceStatusCodes<PagedResult<EmployeeResponseDTO>>> GetEmployeesAsync(int? departmentId, int? positionId, string? search, int page, int pageSize)
+    public async Task<ServiceStatusCodes<PagedResult<EmployeeResponseDTO>>> GetEmployeesAsync(EmployeeFilter filter)
     {
-        if (page < 1)
+        if (filter.Page < 1)
             return ServiceStatusCodes<PagedResult<EmployeeResponseDTO>>
                 .BadRequest("Page должен быть не меньше 1.");
 

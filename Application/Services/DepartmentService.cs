@@ -1,7 +1,10 @@
 using Application.DTOs.Departments;
+using Application.DTOs.PageResults;
+using Application.Filters;
 using Application.HttpStatusCodes;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
+using Application.Mappings;
 using Domain.Models;
 
 namespace Application.Services;
@@ -19,7 +22,7 @@ public class DepartmentService(IDepartmentRepository repository) : IDepartmentSe
 
         if (await _repository.IsNameExistsAsync(name))
             return ServiceStatusCodes<bool>.Conflict("Отдел с таким название уже существует.");
-        
+
         Department department = new()
         {
             Name = name,
@@ -46,33 +49,32 @@ public class DepartmentService(IDepartmentRepository repository) : IDepartmentSe
         if (department is null)
             return ServiceStatusCodes<DepartmentDTO>.NotFound("Отдел не найден.");
 
-        DepartmentDTO departmentDTO = new()
-        {
-            Name = department.Name,
-            Description = department.Description,
-            CreatedAt = department.CreatedAt
-        };
-
-        return ServiceStatusCodes<DepartmentDTO>.Ok(departmentDTO);
+        return ServiceStatusCodes<DepartmentDTO>.Ok(department.ToDto());
     }
 
-    public async Task<ServiceStatusCodes<List<DepartmentDTO>>> GetDepartmentsAsync()
+    public async Task<ServiceStatusCodes<PagedResult<DepartmentDTO>>> GetDepartmentsAsync(DepartmentFilter filter)
     {
-        var departments = await _repository.GetDepartmentsAsync();
+        if (filter.Page < 1)
+            return ServiceStatusCodes<PagedResult<DepartmentDTO>>
+                .BadRequest("Page должен быть не меньше 1.");
 
-        List<DepartmentDTO> departmentDTOs = [];
-        foreach (var department in departments)
+        if (filter.PageSize < 1 || filter.PageSize > 100)
+            return ServiceStatusCodes<PagedResult<DepartmentDTO>>
+                .BadRequest("PageSize должен быть от 1 до 100.");
+
+        filter.Name = string.IsNullOrWhiteSpace(filter.Name) ? null : filter.Name.Trim();
+
+        var result = await _repository.GetDepartmentsAsync(filter);
+
+        var page = new PagedResult<DepartmentDTO>
         {
-            DepartmentDTO departmentDTO = new()
-            {
-                Name = department.Name,
-                Description = department.Description,
-                CreatedAt = department.CreatedAt
-            };
-            departmentDTOs.Add(departmentDTO);
-        }
+            Items = result.Items.Select(d => d.ToDto()).ToList(),
+            Page = result.Page,
+            PageSize = result.PageSize,
+            TotalCount = result.TotalCount
+        };
 
-        return ServiceStatusCodes<List<DepartmentDTO>>.Ok(departmentDTOs);
+        return ServiceStatusCodes<PagedResult<DepartmentDTO>>.Ok(page);
     }
 
     public async Task<ServiceStatusCodes<bool>> UpdateDepartmentAsync(UpdateDepartmentDTO departmentDTO, int id)
