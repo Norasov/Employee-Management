@@ -16,6 +16,8 @@ public static class ServiceStatusCodesExtension
             StatusCodes.BadRequest => controller.BadRequest(result.Error),
             StatusCodes.NotFound => controller.NotFound(result.Error),
             StatusCodes.Conflict => controller.Conflict(result.Error),
+            StatusCodes.Unauthorized => controller.Unauthorized(result.Error),
+            StatusCodes.Locked => controller.StatusCode(423, result.Error),
             _=> controller.StatusCode(500)
         };
     }

@@ -3,6 +3,7 @@ using API.Extensions;
 using Application.DTOs.LeaveRequests;
 using Application.Interfaces.Services;
 using Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
@@ -13,6 +14,7 @@ public class LeaveRequestsController(ILeaveRequestService service) : ControllerB
 {
     private readonly ILeaveRequestService _service = service;
     
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> Create(CreateLeaveRequestDTO leaveRequestDTO)
     {
@@ -27,6 +29,7 @@ public class LeaveRequestsController(ILeaveRequestService service) : ControllerB
         return this.ToActionResult(leaveRequests);
     }
 
+    [Authorize]
     [HttpPost("{id:int}/approve")]
     public async Task<IActionResult> Approve(int id)
     {
@@ -34,6 +37,7 @@ public class LeaveRequestsController(ILeaveRequestService service) : ControllerB
         return this.ToActionResult(approve);
     }
 
+    [Authorize]
     [HttpPost("{id:int}/reject")]
     public async Task<IActionResult> Reject(int id)
     {

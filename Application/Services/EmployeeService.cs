@@ -142,15 +142,13 @@ public class EmployeeService(
             return ServiceStatusCodes<PagedResult<EmployeeResponseDTO>>
                 .BadRequest("Page должен быть не меньше 1.");
 
-        if (pageSize < 1 || pageSize > 100)
+        if (filter.PageSize < 1 || filter.PageSize > 100)
             return ServiceStatusCodes<PagedResult<EmployeeResponseDTO>>
                 .BadRequest("PageSize должен быть от 1 до 100");
 
-        search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+        filter.Search = string.IsNullOrWhiteSpace(filter.Search) ? null : filter.Search.Trim();
 
-        var employees = await _repository.GetEmployeesAsync(
-            departmentId, positionId, search, page, pageSize);
-
+        var employees = await _repository.GetEmployeesAsync(filter);
         return ServiceStatusCodes<PagedResult<EmployeeResponseDTO>>.Ok(employees);
 
     }

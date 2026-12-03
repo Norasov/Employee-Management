@@ -2,6 +2,7 @@ using API.Extensions;
 using Application.DTOs.Departments;
 using Application.Filters;
 using Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
@@ -25,6 +26,7 @@ public class DepartmentsController(IDepartmentService service) : ControllerBase
         return this.ToActionResult(department);
     }
 
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> Create(CreateDepartmentDTO departmentDTO)
     {
@@ -32,6 +34,7 @@ public class DepartmentsController(IDepartmentService service) : ControllerBase
         return this.ToActionResult(create);
     }
 
+    [Authorize]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(UpdateDepartmentDTO departmentDTO, int id)
     {
@@ -39,6 +42,7 @@ public class DepartmentsController(IDepartmentService service) : ControllerBase
         return this.ToActionResult(update);
     }
 
+    [Authorize]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

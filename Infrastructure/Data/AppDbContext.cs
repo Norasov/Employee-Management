@@ -1,9 +1,11 @@
 using Domain.Models;
+using Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Data;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options):DbContext
+public class AppDbContext(DbContextOptions<AppDbContext> options):IdentityDbContext<AppUser>(options)
 {
     public DbSet<Department> Departments {get;set;}
     public DbSet<Employee> Employees {get;set;}
@@ -12,6 +14,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options):DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+        
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         
         modelBuilder.Entity<Employee>()

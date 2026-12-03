@@ -13,7 +13,7 @@ public class LeaveRequestConfiguration : IEntityTypeConfiguration<LeaveRequest>
         builder.Property(l => l.EndDate).IsRequired();
         builder.Property(l => l.Status).IsRequired();
         builder.Property(l => l.CreatedAt)
-            .HasDefaultValue("now()");
+            .HasDefaultValueSql("now()");
 
         builder.HasOne(l => l.Employee)
             .WithMany()

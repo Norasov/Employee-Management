@@ -7,5 +7,7 @@ public enum StatusCodes
     BadRequest,
     NoContent,
     NotFound,
-    Conflict
+    Conflict,
+    Unauthorized,
+    Locked
 }

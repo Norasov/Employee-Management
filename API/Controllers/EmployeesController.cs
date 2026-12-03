@@ -2,6 +2,7 @@ using API.Extensions;
 using Application.DTOs.Employees;
 using Application.Filters;
 using Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
@@ -33,6 +34,7 @@ public class EmployeesController(IEmployeeService service) : ControllerBase
         return this.ToActionResult(employee);
     }
 
+    [Authorize]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(UpdateEmployeeDTO employeeDTO, int id)
     {
@@ -40,6 +42,7 @@ public class EmployeesController(IEmployeeService service) : ControllerBase
         return this.ToActionResult(update);
     }
 
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> Create(CreateEmployeeDTO employeeDTO)
     {
@@ -47,6 +50,7 @@ public class EmployeesController(IEmployeeService service) : ControllerBase
         return this.ToActionResult(create);
     }
 
+    [Authorize]
     [HttpPost("{id:int}/terminate")]
     public async Task<IActionResult> ChangeIsActive(int id)
     {
