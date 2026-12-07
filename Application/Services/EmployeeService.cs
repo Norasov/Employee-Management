@@ -63,7 +63,7 @@ public class EmployeeService(
 
         var position = await _positionRepository.GetPositionAsync(employeeDTO.PositionId);
         if (position is null)
-            ServiceStatusCodes<bool>.NotFound("Должность не найдена.");
+            return ServiceStatusCodes<bool>.NotFound("Должность не найдена.");
 
         if (employeeDTO.Salary < position.MinSalary || employeeDTO.Salary > position.MaxSalary)
             return ServiceStatusCodes<bool>.BadRequest(
@@ -186,7 +186,7 @@ public class EmployeeService(
 
         var position = await _positionRepository.GetPositionAsync(employeeDTO.PositionId);
         if (position is null)
-            ServiceStatusCodes<bool>.NotFound("Должность не найдена.");
+            return ServiceStatusCodes<bool>.NotFound("Должность не найдена.");
 
         if (employeeDTO.Salary < position.MinSalary || employeeDTO.Salary > position.MaxSalary)
             return ServiceStatusCodes<bool>.BadRequest(
