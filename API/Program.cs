@@ -15,7 +15,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddDbContext<AppDbContext>( options =>
+builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration
         .GetConnectionString("DefaultConnection")));
 
@@ -47,6 +47,19 @@ builder.Services.AddScoped<ILeaveRequestService, LeaveRequestService>();
 
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    await RoleSeeder.SeedRolesAsync(roleManager);
+
+    var adminSettings = app.Configuration.GetSection("SeedAdmin").Get<AdminSettings>()
+    ?? throw new InvalidOperationException("В appsettings нет секции SeedAdmin.");
+
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+    await AdminSeeder.CreateUserWithRoleAsync(userManager, adminSettings);
+}
+
 
 if (app.Environment.IsDevelopment())
 {
