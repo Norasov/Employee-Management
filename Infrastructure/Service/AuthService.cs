@@ -1,6 +1,7 @@
 using Application.DTOs.Auth;
 using Application.HttpStatusCodes;
 using Application.Interfaces.Services;
+using Domain.Models;
 using Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 
@@ -15,17 +16,17 @@ public class AuthService(
     public async Task<ServiceStatusCodes<bool>> LoginAsync(LoginDTO loginDTO)
     {
         var user = await _userManager.FindByEmailAsync(loginDTO.Email);
-        if(user is null)
+        if (user is null)
             return ServiceStatusCodes<bool>.Unauthorized("Неверный email или пароль.");
 
-        var result = await _signInManager.PasswordSignInAsync(user, loginDTO.Password, isPersistent: false, lockoutOnFailure:true);
+        var result = await _signInManager.PasswordSignInAsync(user, loginDTO.Password, isPersistent: false, lockoutOnFailure: true);
 
-        if(result.IsLockedOut)
+        if (result.IsLockedOut)
             return ServiceStatusCodes<bool>.Locked("Аккаунт временно заблокирован.");
 
-        if(!result.Succeeded)
+        if (!result.Succeeded)
             return ServiceStatusCodes<bool>.Unauthorized("Неверный email или пароль.");
-        
+
         return ServiceStatusCodes<bool>.Ok(true);
     }
 
@@ -46,10 +47,18 @@ public class AuthService(
 
         var create = await _userManager.CreateAsync(appUser, registerDTO.Password);
 
-        if(!create.Succeeded)
+        if (!create.Succeeded)
             return ServiceStatusCodes<bool>.BadRequest(
                 string.Join(" ", create.Errors.Select(e => e.Description)));
-        
+
+        var addRole = await _userManager.AddToRoleAsync(appUser, Roles.Employee);
+        if (!addRole.Succeeded)
+        {
+            await _userManager.DeleteAsync(appUser);
+            return ServiceStatusCodes<bool>.BadRequest(
+                string.Join(" ", addRole.Errors.Select(e => e.Description)));
+        }
+
         return ServiceStatusCodes<bool>.Created(true);
     }
 }
