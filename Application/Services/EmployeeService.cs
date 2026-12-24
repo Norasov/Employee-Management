@@ -94,6 +94,7 @@ public class EmployeeService(
 
         EmployeeDTO employeeDTO = new()
         {
+            Id = employee.Id,
             FirstName = employee.FirstName,
             LastName = employee.LastName,
             Email = employee.Email,
@@ -123,6 +124,7 @@ public class EmployeeService(
         {
             EmployeeLeaveRequestDTO leaveRequestDTO = new()
             {
+                Id = request.Id,
                 LeaveType = request.LeaveType,
                 StartDate = request.StartDate,
                 EndDate = request.EndDate,

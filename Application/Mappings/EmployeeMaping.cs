@@ -11,6 +11,7 @@ public static class EmployeeMaping
             Id = e.Id,
             FirstName = e.FirstName,
             LastName = e.LastName,
+            Email = e.Email,
             HireDate = e.HireDate,
             Salary = e.Salary,
             IsActive = e.IsActive,

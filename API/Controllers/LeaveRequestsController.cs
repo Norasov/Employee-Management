@@ -9,13 +9,13 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
+[Authorize(Roles = Roles.Admin)]
 [ApiController]
 [Route("api/[controller]")]
 public class LeaveRequestsController(ILeaveRequestService service) : ControllerBase
 {
     private readonly ILeaveRequestService _service = service;
     
-    [Authorize(Roles = Roles.Admin)]
     [HttpPost]
     public async Task<IActionResult> Create(CreateLeaveRequestDTO leaveRequestDTO)
     {
@@ -30,7 +30,6 @@ public class LeaveRequestsController(ILeaveRequestService service) : ControllerB
         return this.ToActionResult(leaveRequests);
     }
 
-    [Authorize]
     [HttpPost("{id:int}/approve")]
     public async Task<IActionResult> Approve(int id)
     {
@@ -38,7 +37,6 @@ public class LeaveRequestsController(ILeaveRequestService service) : ControllerB
         return this.ToActionResult(approve);
     }
 
-    [Authorize]
     [HttpPost("{id:int}/reject")]
     public async Task<IActionResult> Reject(int id)
     {

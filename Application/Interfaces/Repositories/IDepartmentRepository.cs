@@ -10,6 +10,7 @@ public interface IDepartmentRepository
     Task<PagedResult<Department>> GetDepartmentsAsync(DepartmentFilter filter);
     Task<Department?> GetDepartmentAsync(int id);
     Task<bool> DeleteDepartmentAsync(int id);
+    Task<bool> HasEmployeesAsync(int id);
     Task<bool> UpdateDepartmentAsync(Department department);
     Task<bool> IsNameExistsAsync(string name, int excludeId = 0);
 }
