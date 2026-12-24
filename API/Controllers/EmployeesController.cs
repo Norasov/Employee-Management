@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
+[Authorize(Roles = Roles.Admin)]
 [ApiController]
 [Route("api/[controller]")]
 public class EmployeesController(IEmployeeService service) : ControllerBase
@@ -36,7 +37,6 @@ public class EmployeesController(IEmployeeService service) : ControllerBase
         return this.ToActionResult(employee);
     }
 
-    [Authorize(Roles = Roles.Admin)]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(UpdateEmployeeDTO employeeDTO, int id)
     {
@@ -44,7 +44,6 @@ public class EmployeesController(IEmployeeService service) : ControllerBase
         return this.ToActionResult(update);
     }
 
-    [Authorize(Roles = Roles.Admin)]
     [HttpPost]
     public async Task<IActionResult> Create(CreateEmployeeDTO employeeDTO)
     {
@@ -52,7 +51,6 @@ public class EmployeesController(IEmployeeService service) : ControllerBase
         return this.ToActionResult(create);
     }
 
-    [Authorize(Roles = Roles.Admin)]
     [HttpPost("{id:int}/terminate")]
     public async Task<IActionResult> ChangeIsActive(int id)
     {

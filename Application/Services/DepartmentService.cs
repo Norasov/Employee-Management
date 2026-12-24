@@ -36,6 +36,9 @@ public class DepartmentService(IDepartmentRepository repository) : IDepartmentSe
 
     public async Task<ServiceStatusCodes<bool>> DeleteDepartmentAsync(int id)
     {
+        if (await _repository.HasEmployeesAsync(id))
+            return ServiceStatusCodes<bool>.Conflict("Нельзя удалить отдел, в котором есть сотрудники.");
+
         var delete = await _repository.DeleteDepartmentAsync(id);
         if (!delete)
             return ServiceStatusCodes<bool>.NotFound("Отдел не найден.");

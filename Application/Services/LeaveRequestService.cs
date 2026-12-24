@@ -39,6 +39,10 @@ public class LeaveRequestService(
         if (!employee.IsActive)
             return ServiceStatusCodes<bool>.Conflict("Нельзя подать заявку за уволенного сотрудника.");
 
+        if (await _repository.HasOverlappingLeaveRequestAsync(
+                leaveRequestDTO.EmployeeId, leaveRequestDTO.StartDate.Date, leaveRequestDTO.EndDate.Date))
+            return ServiceStatusCodes<bool>.Conflict("У сотрудника уже есть заявка на эти даты.");
+
         LeaveRequest leaveRequest = new()
         {
             EmployeeId = leaveRequestDTO.EmployeeId,
@@ -83,14 +87,12 @@ public class LeaveRequestService(
 
     public async Task<ServiceStatusCodes<bool>> ApproveLeaveRequestAsync(int id)
     {
-        var change = await _repository.ChangeStatusAsync(id, LeaveStatus.Approved);
-        return ServiceStatusCodes<bool>.Ok(change);
+        return await ChangeStatusAsync(id, LeaveStatus.Approved);
     }
 
     public async Task<ServiceStatusCodes<bool>> RejectLeaveRequestAsync(int id)
     {
-        var change = await _repository.ChangeStatusAsync(id, LeaveStatus.Rejected);
-        return ServiceStatusCodes<bool>.Ok(change);
+        return await ChangeStatusAsync(id, LeaveStatus.Rejected);
     }
 
     private async Task<ServiceStatusCodes<bool>> ChangeStatusAsync(int id, LeaveStatus newStatus)
@@ -104,6 +106,8 @@ public class LeaveRequestService(
 
         var changed = await _repository.ChangeStatusAsync(id, newStatus);
 
-        return ServiceStatusCodes<bool>.NoContent();
+        return changed
+            ? ServiceStatusCodes<bool>.NoContent()
+            : ServiceStatusCodes<bool>.Conflict("Рассмотреть можно только заявку в статусе Pending.");
     }
 }

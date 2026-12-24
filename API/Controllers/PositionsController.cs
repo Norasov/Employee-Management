@@ -2,6 +2,7 @@ using API.Extensions;
 using Application.DTOs.Positions;
 using Application.Filters;
 using Application.Interfaces.Services;
+using Domain.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -27,7 +28,7 @@ public class PositionsController(IPositionService service):ControllerBase
         return this.ToActionResult(position);
     }
 
-    [Authorize]
+    [Authorize(Roles = Roles.Admin)]
     [HttpPost]
     public async Task<IActionResult> Create(CreatePositionDTO positionDTO)
     {

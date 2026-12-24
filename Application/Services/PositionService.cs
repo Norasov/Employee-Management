@@ -23,9 +23,14 @@ public class PositionService(IPositionRepository repository) : IPositionService
         if (positionDTO.MinSalary >= positionDTO.MaxSalary)
             return ServiceStatusCodes<bool>.BadRequest("Минимальная зарплата должна быть меньше максимальной");
 
+        var title = positionDTO.Title.Trim();
+
+        if (await _repository.IsPositionExistsAsync(title))
+            return ServiceStatusCodes<bool>.Conflict("Должность с таким названием уже существует.");
+
         Position position = new()
         {
-            Title = positionDTO.Title,
+            Title = title,
             MinSalary = positionDTO.MinSalary,
             MaxSalary = positionDTO.MaxSalary
         };

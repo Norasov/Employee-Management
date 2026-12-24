@@ -24,6 +24,11 @@ public class DepartmentRepository(AppDbContext context) : IDepartmentRepository
         return deleted > 0;
     }
 
+    public async Task<bool> HasEmployeesAsync(int id)
+    {
+        return await _context.Employees.AnyAsync(e => e.DepartmentId == id);
+    }
+
     public async Task<Department?> GetDepartmentAsync(int id)
     {
         return await _context.Departments.FindAsync(id);
