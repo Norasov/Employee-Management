@@ -19,6 +19,7 @@ public class ToActionResultTests
     [InlineData(StatusCodes.NotFound, 404)]
     [InlineData(StatusCodes.Conflict, 409)]
     [InlineData(StatusCodes.Locked, 423)]
+    [InlineData(StatusCodes.ServiceUnavailable, 503)]
     [InlineData((StatusCodes)99, 500)]
     public void ToActionResult_ServiceStatus_MapsToHttpStatus(StatusCodes type, int expected)
     {

@@ -18,6 +18,7 @@ public static class ServiceStatusCodesExtension
             StatusCodes.Conflict => controller.Conflict(result.Error),
             StatusCodes.Unauthorized => controller.Unauthorized(result.Error),
             StatusCodes.Locked => controller.StatusCode(423, result.Error),
+            StatusCodes.ServiceUnavailable => controller.StatusCode(503, result.Error),
             _=> controller.StatusCode(500)
         };
     }

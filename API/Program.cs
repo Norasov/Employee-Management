@@ -45,6 +45,9 @@ builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 builder.Services.AddScoped<ILeaveRequestRepository, LeaveRequestRepository>();
 builder.Services.AddScoped<ILeaveRequestService, LeaveRequestService>();
 
+builder.Services.Configure<ChatSettings>(builder.Configuration.GetSection("Chat"));
+builder.Services.AddHttpClient<IChatService, ChatService>(client => client.Timeout = TimeSpan.FromSeconds(60));
+
 
 var app = builder.Build();
 
@@ -69,6 +72,9 @@ if (app.Environment.IsDevelopment())
 
 
 app.UseMiddleware<RequestLoggingMiddleware>();
+
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();

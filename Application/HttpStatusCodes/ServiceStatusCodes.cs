@@ -23,4 +23,5 @@ public class ServiceStatusCodes<T>
     public static ServiceStatusCodes<T> Conflict(string error) => new ServiceStatusCodes<T> { Type = StatusCodes.Conflict, Error = error };
     public static ServiceStatusCodes<T> Unauthorized(string error) => new ServiceStatusCodes<T>{Type = StatusCodes.Unauthorized, Error = error};
     public static ServiceStatusCodes<T> Locked(string error) => new ServiceStatusCodes<T> {Type = StatusCodes.Locked, Error = error};
+    public static ServiceStatusCodes<T> ServiceUnavailable(string error) => new ServiceStatusCodes<T> { Type = StatusCodes.ServiceUnavailable, Error = error };
 }

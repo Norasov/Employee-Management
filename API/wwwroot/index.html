@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чат-бот: учёт сотрудников</title>
+<style>
+  :root { color-scheme: light dark; --accent: light-dark(#1f5f4a, #7fd1b3); --on-accent: light-dark(#fff, #10231c);
+    --bg: light-dark(#f4f6f5, #151a18); --panel: light-dark(#fff, #1e2522); --line: light-dark(#7d8a84, #75837c); --error: light-dark(#a3231b, #ff9d94); }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; height: 100dvh; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); }
+  main { max-width: 760px; height: 100%; margin: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  header { display: flex; justify-content: space-between; align-items: center; }
+  h1 { font-size: 1.25rem; margin: 0; }
+  input, textarea, button { font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); }
+  input, textarea { width: 100%; background: var(--panel); }
+  button { background: var(--accent); color: var(--on-accent); border-color: transparent; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  #logout { background: none; color: inherit; border-color: var(--line); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #login { display: grid; gap: 12px; width: min(100%, 360px); margin: 10vh auto 0; }
+  #chat { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+  #log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px; }
+  .msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel); align-self: flex-start; }
+  .msg.user { align-self: flex-end; background: var(--accent); color: var(--on-accent); }
+  #ask { display: flex; gap: 8px; align-items: flex-end; }
+  textarea { resize: none; }
+  .error { color: var(--error); margin: 0; }
+  .note { margin: 0; font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Чат-бот по сотрудникам</h1>
+    <button id="logout" type="button" hidden>Выйти</button>
+  </header>
+
+  <form id="login">
+    <label>Email <input name="email" type="email" autocomplete="username" required></label>
+    <label>Пароль <input name="password" type="password" autocomplete="current-password" required></label>
+    <button>Войти</button>
+    <p class="error" role="alert"></p>
+  </form>
+
+  <section id="chat" hidden>
+    <div id="log" role="log" aria-label="Переписка" tabindex="0"></div>
+    <p class="error" role="alert"></p>
+    <form id="ask">
+      <textarea name="text" rows="2" maxlength="4000" aria-label="Сообщение" placeholder="Например: какие есть отделы?" required></textarea>
+      <button>Отправить</button>
+    </form>
+    <p class="note">Сообщения обрабатывает внешний AI-сервис. Не пишите сюда пароли и личные данные. Бот может ошибаться.</p>
+  </section>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const login = $('login'), chat = $('chat'), log = $('log'), ask = $('ask'), logout = $('logout');
+  const loginError = login.querySelector('.error'), chatError = chat.querySelector('.error');
+  let messages = [];
+
+  function show(loggedIn) {
+    // Cookie входа недоступна из JS, поэтому помним вход сами; если она истекла, сервер ответит 401.
+    loggedIn ? localStorage.setItem('loggedIn', '1') : localStorage.removeItem('loggedIn');
+    if (!loggedIn) { messages = []; log.replaceChildren(); chatError.textContent = ''; }
+    login.hidden = loggedIn;
+    chat.hidden = logout.hidden = !loggedIn;
+    (loggedIn ? ask.text : login.email).focus();
+  }
+
+  function bubble(role, text) {
+    const el = document.createElement('div');
+    el.className = 'msg ' + role;
+    el.textContent = text;
+    log.append(el);
+    log.scrollTop = log.scrollHeight;
+    return el;
+  }
+
+  async function post(url, body) {
+    let response;
+    try {
+      response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body ?? {})
+      });
+    } catch {
+      throw new Error('Нет связи с сервером.');
+    }
+    if (response.ok) return response.json();
+    const isText = response.headers.get('Content-Type')?.startsWith('text/plain');
+    const error = new Error((isText && await response.text()) || `Ошибка сервера (${response.status}).`);
+    error.status = response.status;
+    throw error;
+  }
+
+  login.addEventListener('submit', async e => {
+    e.preventDefault();
+    const button = login.querySelector('button');
+    button.disabled = true;
+    loginError.textContent = '';
+    try {
+      await post('/api/auth/login', { email: login.email.value, password: login.password.value });
+      login.reset();
+      show(true);
+    } catch (error) {
+      loginError.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  logout.addEventListener('click', async () => {
+    try {
+      await post('/api/auth/logout');
+    } catch (error) {
+      if (error.status !== 401) { chatError.textContent = error.message; return; }
+    }
+    show(false);
+  });
+
+  ask.addEventListener('submit', async e => {
+    e.preventDefault();
+    const button = ask.querySelector('button');
+    const text = ask.text.value.trim();
+    if (!text || button.disabled) return;
+    button.disabled = logout.disabled = true;
+    chatError.textContent = '';
+    ask.reset();
+    const question = bubble('user', text);
+    const pending = bubble('assistant', 'Думаю…');
+    try {
+      const { reply } = await post('/api/chat', { messages: [...messages, { role: 'user', content: text }] });
+      messages.push({ role: 'user', content: text }, { role: 'assistant', content: reply });
+      pending.remove();
+      bubble('assistant', reply);
+    } catch (error) {
+      question.remove();
+      pending.remove();
+      ask.text.value = text;
+      if (error.status === 401) {
+        show(false);
+        loginError.textContent = 'Войдите, чтобы продолжить.';
+      } else {
+        chatError.textContent = error.message;
+      }
+    } finally {
+      button.disabled = logout.disabled = false;
+      if (!chat.hidden) ask.text.focus();
+    }
+  });
+
+  ask.text.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask.requestSubmit(); }
+  });
+
+  show(localStorage.getItem('loggedIn') === '1');
+</script>
+</body>
+</html>

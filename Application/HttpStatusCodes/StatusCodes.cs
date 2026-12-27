@@ -9,5 +9,6 @@ public enum StatusCodes
     NotFound,
     Conflict,
     Unauthorized,
-    Locked
+    Locked,
+    ServiceUnavailable
 }
